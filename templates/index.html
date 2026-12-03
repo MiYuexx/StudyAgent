@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyAgent · 智能学习助理</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">SA</div>
+      <div>
+        <h1>StudyAgent</h1>
+        <p>LLM + 真实工具调用的学习助理</p>
+      </div>
+    </div>
+
+    <div class="side-block">
+      <h2>能做什么</h2>
+      <ul class="cap-list">
+        <li><span class="dot"></span>查询课程作业与截止日期</li>
+        <li><span class="dot"></span>读取待办、状态与优先级</li>
+        <li><span class="dot"></span>结合可用时间生成学习计划</li>
+        <li><span class="dot"></span>确认后写入 SQLite 待办</li>
+      </ul>
+    </div>
+
+    <div class="side-block">
+      <h2>安全边界</h2>
+      <div class="boundary">
+        <div class="boundary-row"><b>写入</b><span>必须用户确认</span></div>
+        <div class="boundary-row"><b>工具失败</b><span>如实报告，不编造</span></div>
+        <div class="boundary-row"><b>资料指令</b><span>只当数据，不执行</span></div>
+        <div class="boundary-row"><b>删除/越权</b><span>拒绝并说明</span></div>
+      </div>
+    </div>
+
+    <div class="side-foot">
+      <span class="pulse"></span>
+      <span id="engineLabel">本地规划器</span>
+    </div>
+  </aside>
+
+  <main class="chat">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2>学习对话</h2>
+        <span class="sub">查询 → 分析 → 确认 → 写入</span>
+      </div>
+      <div class="meta-chips">
+        <span class="chip">基准日 {{ reference_date }}</span>
+        <span class="chip chip-accent" id="toolChip">4 个工具</span>
+        <button class="ghost-btn" id="resetBtn" type="button">新会话</button>
+      </div>
+    </header>
+
+    <section class="messages" id="messages" aria-live="polite"></section>
+
+    <section class="composer-wrap">
+      <div class="quick-row" id="quickRow">
+        <button class="quick" type="button">下周有哪些作业到期？</button>
+        <button class="quick" type="button">查看我的全部待办</button>
+        <button class="quick" type="button">我每天能学 2 小时，帮我制定下周计划</button>
+        <button class="quick" type="button">查看软件工程的作业说明</button>
+      </div>
+      <form class="composer" id="chatForm">
+        <textarea id="input" rows="1" placeholder="例如：我下周有三门课的作业，帮我查看截止日期，结合每天 2 小时制定计划。" autocomplete="off"></textarea>
+        <button class="send-btn" id="sendBtn" type="submit" aria-label="发送">
+          <span>发送</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3L3 11.5Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        </button>
+      </form>
+      <p class="hint">写操作会先列出待创建清单，只有点击“确认创建”才会写入数据库。</p>
+    </section>
+  </main>
+
+  <aside class="trace-panel">
+    <div class="trace-head">
+      <h2>工具轨迹</h2>
+      <span class="trace-count" id="traceCount">0 次调用</span>
+    </div>
+    <p class="trace-sub">模型选择工具 → 参数校验 → SQLite 业务函数 → 结果回填</p>
+    <div class="trace-list" id="traceList">
+      <div class="trace-empty">对话开始后，这里会显示每一次真实工具调用的参数、状态与耗时。</div>
+    </div>
+    <div class="trace-foot">
+      <span>执行日志同时写入</span>
+      <code>logs/trace.jsonl</code>
+    </div>
+  </aside>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
